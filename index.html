@@ -1,0 +1,815 @@
+<title>DDT: Rise, Reckoning, Resistance</title>
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  :root {
+    --bg: #eeecdd;
+    --surface: #f8f6ea;
+    --surface-2: #e5e2cd;
+    --ink: #202b21;
+    --ink-muted: #57604e;
+    --ink-faint: #8a9280;
+    --border: #d2cdb3;
+    --accent-positive: #17825f;
+    --accent-negative: #a83f28;
+    --accent-turning: #a97722;
+    --amber-100: #f3e3bd;
+    --amber-400: #c98a2c;
+    --amber-700: #7c4f14;
+    --shadow: 0 1px 2px rgba(30, 26, 10, 0.06), 0 8px 24px -12px rgba(30, 26, 10, 0.18);
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-body: Seravek, "Segoe UI", Calibri, ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121a13;
+      --surface: #182219;
+      --surface-2: #1f2b20;
+      --ink: #e8e4d2;
+      --ink-muted: #a7ad97;
+      --ink-faint: #6c7565;
+      --border: #2c372a;
+      --accent-positive: #38c191;
+      --accent-negative: #e07853;
+      --accent-turning: #dba746;
+      --amber-100: #3a2f16;
+      --amber-400: #d99f3f;
+      --amber-700: #f0cd8c;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a13; --surface: #182219; --surface-2: #1f2b20; --ink: #e8e4d2;
+    --ink-muted: #a7ad97; --ink-faint: #6c7565; --border: #2c372a;
+    --accent-positive: #38c191; --accent-negative: #e07853; --accent-turning: #dba746;
+    --amber-100: #3a2f16; --amber-400: #d99f3f; --amber-700: #f0cd8c;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.6);
+  }
+  :root[data-theme="light"] {
+    --bg: #eeecdd; --surface: #f8f6ea; --surface-2: #e5e2cd; --ink: #202b21;
+    --ink-muted: #57604e; --ink-faint: #8a9280; --border: #d2cdb3;
+    --accent-positive: #17825f; --accent-negative: #a83f28; --accent-turning: #a97722;
+    --amber-100: #f3e3bd; --amber-400: #c98a2c; --amber-700: #7c4f14;
+    --shadow: 0 1px 2px rgba(30, 26, 10, 0.06), 0 8px 24px -12px rgba(30, 26, 10, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--amber-400); color: #1a1408; }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 40px) 64px;
+  }
+
+  header.masthead {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    margin: 2px 0 4px;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    color: var(--ink-muted);
+    max-width: 62ch;
+    font-size: 1rem;
+  }
+
+  /* legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* stage layout */
+  .stage {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: clamp(16px, 3vw, 36px);
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .stage { grid-template-columns: 1fr; }
+  }
+
+  /* spine */
+  .spine {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  @media (max-width: 760px) {
+    .spine {
+      position: static;
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      gap: 0;
+    }
+  }
+  .spine-track {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  @media (max-width: 760px) {
+    .spine-track { flex-direction: row; gap: 18px; padding: 4px 2px; }
+  }
+  .spine-line {
+    position: absolute;
+    left: 5px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: var(--border);
+  }
+  @media (max-width: 760px) {
+    .spine-line { left: 0; right: 0; top: 5px; bottom: auto; height: 2px; width: auto; }
+  }
+  .tick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: none;
+    border: none;
+    padding: 3px 0;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    text-align: left;
+    z-index: 1;
+  }
+  @media (max-width: 760px) {
+    .tick { flex-direction: column; flex: none; width: 64px; gap: 6px; }
+  }
+  .tick-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    flex: none;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .tick[data-cat="positive"] .tick-dot { border-color: var(--accent-positive); }
+  .tick[data-cat="negative"] .tick-dot { border-color: var(--accent-negative); }
+  .tick[data-cat="turning"] .tick-dot { border-color: var(--accent-turning); }
+  .tick.summary .tick-dot { border-radius: 3px; transform: rotate(45deg); }
+  .tick.active .tick-dot {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: scale(1.25);
+  }
+  .tick.summary.active .tick-dot { transform: rotate(45deg) scale(1.25); }
+  .tick:hover .tick-dot { border-color: var(--ink); }
+  .tick:focus-visible { outline: 2px solid var(--accent-positive); outline-offset: 3px; border-radius: 3px; }
+  .tick-label { white-space: nowrap; }
+  .tick.active .tick-label { color: var(--ink); font-weight: 600; }
+
+  /* card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: clamp(20px, 4vw, 38px);
+    min-height: 420px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  @media (min-width: 760px) {
+    .card { grid-template-columns: minmax(0, 1fr) 240px; align-items: start; }
+    .card.full { grid-template-columns: 1fr; }
+  }
+  .card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .card-image {
+    margin: 0;
+    order: -1;
+  }
+  @media (min-width: 760px) {
+    .card-image { order: 2; }
+  }
+  .card-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 760px) {
+    .card-image img { aspect-ratio: 4 / 5; }
+  }
+  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+  .card-date {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.4rem;
+    color: var(--ink-muted);
+    letter-spacing: -0.01em;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 100px;
+    border: 1px solid currentColor;
+  }
+  .pill.positive { color: var(--accent-positive); }
+  .pill.negative { color: var(--accent-negative); }
+  .pill.turning { color: var(--accent-turning); }
+  .pill.highlight { color: var(--accent-positive); background: color-mix(in srgb, var(--accent-positive) 12%, transparent); border: none; font-weight: 700; }
+
+  .card-era {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  h2.card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    margin: 0;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  .card-body {
+    font-size: 1.02rem;
+    color: var(--ink);
+    max-width: 66ch;
+  }
+  .card-body p { margin: 0; }
+
+  /* resistance meter */
+  .meter-block {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .meter-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .meter-label-row strong { color: var(--ink-muted); font-weight: 600; text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: 0.82rem; }
+  .meter {
+    display: flex;
+    gap: 4px;
+  }
+  .meter-seg {
+    height: 7px;
+    flex: 1;
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .meter-seg.filled { border-color: transparent; }
+
+  /* nav controls */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .nav-btns { display: flex; gap: 8px; }
+  button.nav {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  button.nav:hover:not(:disabled) { border-color: var(--ink-muted); }
+  button.nav:disabled { opacity: 0.35; cursor: default; }
+  button.nav.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.nav.primary:hover:not(:disabled) { background: var(--accent-positive); border-color: var(--accent-positive); }
+  button.nav:focus-visible { outline: 2px solid var(--accent-positive); outline-offset: 2px; }
+  .step-count {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+  }
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.78rem;
+  }
+
+  /* summary chapter */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 900px) {
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+  .chart-wrap { position: relative; }
+  .chart-image {
+    margin: 18px 0 0;
+    max-width: 320px;
+  }
+  .chart-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .chart-title { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 2px; }
+  .chart-note { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 10px; }
+  svg.chart { width: 100%; height: auto; overflow: visible; }
+  .grid-line { stroke: var(--border); stroke-width: 1; }
+  .axis-label { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-faint); }
+  .area-fill { fill: url(#areaGrad); }
+  .chart-line { fill: none; stroke: var(--amber-700); stroke-width: 2; }
+  .chart-dot { fill: var(--surface); stroke: var(--amber-700); stroke-width: 2; }
+  .chart-dot.hot { fill: var(--amber-700); }
+  .end-label { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); font-weight: 600; }
+  .crosshair { stroke: var(--ink-faint); stroke-width: 1; stroke-dasharray: 2 3; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 6px 9px;
+    border-radius: 6px;
+    transform: translate(-50%, -120%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    z-index: 5;
+  }
+  .tooltip.show { opacity: 1; }
+
+  .table-toggle {
+    background: none; border: none; color: var(--accent-positive);
+    font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer;
+    padding: 0; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  table.data-table {
+    width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem;
+    font-family: var(--font-mono); display: none;
+  }
+  table.data-table.show { display: table; }
+  table.data-table th, table.data-table td {
+    text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reflection h2.card-title { margin-bottom: 4px; }
+  .lessons { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .lessons li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.96rem; }
+  .lessons .num {
+    font-family: var(--font-mono); font-size: 0.78rem; color: var(--amber-700);
+    background: var(--amber-100); border-radius: 5px; padding: 2px 6px; flex: none; margin-top: 2px;
+  }
+  .closing-note {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border);
+    font-size: 0.92rem; color: var(--ink-muted); font-style: italic;
+  }
+
+  footer.source-note {
+    margin-top: 28px;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+    max-width: 78ch;
+  }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <span class="eyebrow">Case study supporting material · selective pressure &amp; overuse</span>
+    <h1>DDT: A Pesticide&rsquo;s Rise, Reckoning, and Resistance</h1>
+    <p class="dek">From a forgotten lab curiosity in 1874 to the chemical credited with saving millions of lives &mdash; and the one that taught the world how fast a poison can stop working. Step through the timeline to weigh what DDT won against what it cost.</p>
+  </header>
+
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:var(--accent-positive)"></span>Positive outcome</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--accent-negative)"></span>Negative outcome</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--accent-turning)"></span>Turning point</span>
+    <span class="legend-item"><span class="legend-dot" style="border-radius:2px;transform:rotate(45deg);background:var(--ink-faint)"></span>Summary chapter</span>
+  </div>
+
+  <div class="stage">
+    <nav class="spine" aria-label="Timeline navigation">
+      <div class="spine-track" id="spineTrack">
+        <div class="spine-line"></div>
+      </div>
+    </nav>
+
+    <div id="cardHost"></div>
+  </div>
+
+  <footer class="source-note">
+    Dates and outcomes are drawn from the historical record of DDT&rsquo;s development, WHO malaria-control campaigns, and published entomological resistance surveys. The resistance-count chart in the closing chapter aggregates figures from historical WHO and National Research Council reports and is illustrative of the trend, not a precise species tally.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var events = [
+    {
+      type: "intro",
+      date: "1874 → Today",
+      era: "How to use this",
+      cat: "turning",
+      title: "150 Years, One Molecule",
+      body: "This timeline follows dichlorodiphenyltrichloroethane — DDT — from an obscure synthesis to the most widely used pesticide in history, and into the resistance it provoked in the wild. Each stop holds a real event, dated as precisely as the record allows. Press the right arrow to step forward and pause on each one; left arrow to go back; or click any point on the timeline at left.",
+      resistance: null
+    },
+    {
+      date: "1874", era: "Discovery", cat: "turning",
+      title: "A Molecule Without a Purpose",
+      body: "Austrian chemist Othmar Zeidler synthesises dichlorodiphenyltrichloroethane in Strasbourg as a minor doctoral exercise. Nobody notices what it does to insects — that discovery is 65 years away. For now it is a formula in a thesis, inert on a shelf.",
+      resistance: 0
+    },
+    {
+      date: "1939", era: "Discovery", cat: "positive",
+      title: "Müller Finds Its Purpose",
+      body: "Swiss chemist Paul Hermann Müller, searching for a contact insecticide, rediscovers DDT and finds it kills insects at vanishingly small doses, keeps killing for months after a single application, and costs almost nothing to make. It looks, briefly, like a poison with no downside.",
+      resistance: 0
+    },
+    {
+      date: "1943–44", era: "The Miracle Years", cat: "positive",
+      title: "Stopping an Epidemic in Naples",
+      body: "Allied forces dust DDT powder directly onto more than a million civilians and their clothing to break a body-lice-borne typhus outbreak in Naples. It is the first mass human application of DDT — and the first time a single chemical halts an epidemic outright.",
+      resistance: 0
+    },
+    {
+      date: "1945", era: "The Miracle Years", cat: "positive",
+      title: "From Battlefield to Backyard",
+      body: "Wartime restrictions lift and DDT goes on general sale — sprayed on crops, swamps, livestock, and lawns, fogged over beach picnics as a novelty. Production climbs into the tens of thousands of tonnes a year within a few seasons; almost nothing is off-limits.",
+      resistance: 0
+    },
+    {
+      date: "1947", era: "Cracks Appear", cat: "negative",
+      title: "The First Resistant Flies",
+      body: "Within two years of civilian use, Swedish and Italian entomologists document housefly populations shrugging off doses that once killed them outright. It is the first confirmed case of field-evolved insecticide resistance — and it takes only two fly generations a year to appear.",
+      resistance: 1
+    },
+    {
+      date: "1948", era: "The Miracle Years", cat: "positive",
+      title: "A Nobel Prize — As the Cracks Widen",
+      body: "Müller receives the Nobel Prize in Physiology or Medicine for discovering DDT’s insecticidal power, credited already with saving tens of thousands of lives from typhus and malaria. The citation does not mention the resistant flies reported the year before.",
+      resistance: 1
+    },
+    {
+      date: "1955", era: "The Miracle Years", cat: "positive",
+      title: "WHO Bets on Eradication",
+      body: "The World Health Organization launches the Global Malaria Eradication Programme, built almost entirely on spraying DDT inside houses to kill mosquitoes resting on the walls after feeding. Dozens of countries commit to eliminating malaria within a decade.",
+      resistance: 1
+    },
+    {
+      date: "1950s–1962", era: "Case Highlight", cat: "positive", highlight: true,
+      title: "Malaria Eradicated from Northern Australia",
+      body: "Coordinated indoor DDT spraying across Queensland and the Northern Territory, backed by case surveillance and drainage works, breaks the local chain of mosquito-borne transmission. Malaria disappears as an endemic disease from northern Australia by the early 1960s — one of DDT’s clearest, best-documented public health wins, two decades before the WHO formally certifies the country malaria-free in 1981.",
+      resistance: 1
+    },
+    {
+      date: "1950s–60s", era: "Cracks Appear", cat: "negative",
+      title: "Resistance Reaches the Malaria Fight",
+      body: "The pattern seen in houseflies now appears in Anopheles mosquitoes — the malaria vector itself — across parts of India, Greece, and Central America. WHO’s eradication timetable, built on the assumption that DDT would stay effective indefinitely, begins to slip badly.",
+      resistance: 2
+    },
+    {
+      date: "1962", era: "Cracks Appear", cat: "turning",
+      title: "Silent Spring",
+      body: "Rachel Carson’s Silent Spring lays out a cost the spray logs never counted: DDT persists in soil and fat tissue, concentrates as it moves up the food chain, and thins the eggshells of birds of prey toward population collapse. Public opinion turns for the first time.",
+      resistance: 2
+    },
+    {
+      date: "1972", era: "Regulation", cat: "negative",
+      title: "The United States Bans DDT",
+      body: "The newly formed EPA bans DDT for agricultural use, citing wildlife harm and unresolved human health risk, closing out three decades of unrestricted domestic spraying. Malaria-endemic countries still relying on it for indoor vector control are largely unaffected by the ban.",
+      resistance: 2
+    },
+    {
+      date: "1970s–80s", era: "Regulation", cat: "negative",
+      title: "A Cascade of Bans — and a Widening Tally",
+      body: "Sweden, the UK, and dozens of other industrialised nations restrict or ban DDT through the decade. Meanwhile entomologists count resistance in well over 200 arthropod species worldwide — agricultural pests and disease vectors alike — as the chemical’s edge keeps eroding.",
+      resistance: 3
+    },
+    {
+      date: "2001", era: "Regulation", cat: "turning",
+      title: "Stockholm Convention: Restricted, Not Retired",
+      body: "A global treaty bans DDT for agricultural use worldwide but keeps one exception: countries may still spray it indoors against malaria where no equally effective, affordable alternative exists. The compromise tries to preserve DDT’s public-health value while shutting off its ecological damage.",
+      resistance: 3
+    },
+    {
+      date: "Present day", era: "Legacy", cat: "negative",
+      title: "Still Spraying, Still Adapting",
+      body: "Roughly a dozen malaria-endemic countries still use indoor DDT spraying under the Stockholm exemption. Anopheles resistance is now confirmed across most surveyed populations in sub-Saharan Africa — frequently linked to the same genetic mechanisms that drive resistance to the pyrethroid insecticides used in bednets.",
+      resistance: 4
+    },
+    {
+      date: "Present day", era: "Legacy", cat: "negative",
+      title: "A Persistent Legacy",
+      body: "DDT and its breakdown product DDE are still detectable in Arctic ice, ocean sediment, and human blood samples worldwide, more than fifty years after peak use ended in most countries. A long half-life means today’s environment is still metabolising yesterday’s spraying.",
+      resistance: 4
+    },
+    { type: "summary" }
+  ];
+
+  var resistLabels = ["Not yet observed", "First reports — localized", "Spreading regionally", "Widespread in medical & agricultural pests", "Global — near-universal in many vector populations"];
+
+  var chartData = [
+    { x: "1947", v: 1 },
+    { x: "1957", v: 76 },
+    { x: "1967", v: 150 },
+    { x: "1980", v: 233 },
+    { x: "2000", v: 300 },
+    { x: "Today", v: 410 }
+  ];
+
+  var idx = 0;
+  var spineTrack = document.getElementById("spineTrack");
+  var cardHost = document.getElementById("cardHost");
+
+  function imageTag(i, title, cls) {
+    return '<figure class="' + (cls || "card-image") + '"><img src="Images/' + (i + 1) + '.jpg" alt="' + title.replace(/"/g, "&quot;") + '" loading="lazy"></figure>';
+  }
+
+  function buildSpine() {
+    events.forEach(function (ev, i) {
+      var btn = document.createElement("button");
+      btn.className = "tick" + (ev.type === "summary" ? " summary" : "");
+      btn.dataset.cat = ev.cat || "";
+      btn.setAttribute("aria-label", (ev.title || "Timeline summary") + (ev.date ? ", " + ev.date : ""));
+      btn.innerHTML = '<span class="tick-dot"></span><span class="tick-label">' + (ev.type === "summary" ? "Summary" : ev.type === "intro" ? "Start" : ev.date) + "</span>";
+      btn.addEventListener("click", function () { go(i); });
+      btn.id = "tick-" + i;
+      spineTrack.appendChild(btn);
+    });
+  }
+
+  function renderEventCard(ev, i) {
+    var meterHtml = "";
+    if (ev.resistance !== null && ev.resistance !== undefined) {
+      var segs = "";
+      for (var s = 0; s < 5; s++) {
+        var filled = s < ev.resistance;
+        var shade = ["var(--amber-100)", "var(--amber-100)", "var(--amber-400)", "var(--amber-400)", "var(--amber-700)"][ev.resistance];
+        segs += '<div class="meter-seg' + (filled ? " filled" : "") + '"' + (filled ? ' style="background:' + shade + '"' : "") + '></div>';
+      }
+      meterHtml =
+        '<div class="meter-block">' +
+        '<div class="meter-label-row"><span>Known wild resistance</span><strong>' + resistLabels[ev.resistance] + "</strong></div>" +
+        '<div class="meter">' + segs + "</div>" +
+        "</div>";
+    }
+    var pillHtml = ev.type === "intro" ? "" : '<span class="pill' + (ev.highlight ? " highlight" : " " + ev.cat) + '">' + (ev.highlight ? "Case highlight" : ev.cat === "positive" ? "Positive outcome" : ev.cat === "negative" ? "Negative outcome" : "Turning point") + "</span>";
+
+    cardHost.innerHTML =
+      '<div class="card">' +
+      '<div class="card-main">' +
+      '<div class="card-head">' +
+      '<span class="card-date">' + ev.date + "</span>" +
+      pillHtml +
+      "</div>" +
+      '<span class="card-era">' + ev.era + "</span>" +
+      '<h2 class="card-title">' + ev.title + "</h2>" +
+      '<div class="card-body"><p>' + ev.body + "</p></div>" +
+      meterHtml +
+      "</div>" +
+      imageTag(i, ev.title) +
+      "</div>" +
+      renderControls(i);
+    wireControls(i);
+  }
+
+  function renderControls(i) {
+    var atStart = i === 0;
+    var atEnd = i === events.length - 1;
+    return (
+      '<div class="controls">' +
+      '<div class="nav-btns">' +
+      '<button class="nav" id="prevBtn"' + (atStart ? " disabled" : "") + ">← Back</button>" +
+      '<button class="nav primary" id="nextBtn"' + (atEnd ? " disabled" : "") + ">" + (i === events.length - 2 ? "View summary →" : "Next →") + "</button>" +
+      "</div>" +
+      '<span class="step-count">' + (i + 1) + " / " + events.length + "</span>" +
+      '<span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> to navigate</span>' +
+      "</div>"
+    );
+  }
+
+  function wireControls(i) {
+    var prev = document.getElementById("prevBtn");
+    var next = document.getElementById("nextBtn");
+    if (prev) prev.addEventListener("click", function () { go(i - 1); });
+    if (next) next.addEventListener("click", function () { go(i + 1); });
+  }
+
+  function renderSummary(i) {
+    var w = 560, h = 220, padL = 34, padR = 16, padT = 16, padB = 28;
+    var maxV = 450;
+    var stepX = (w - padL - padR) / (chartData.length - 1);
+    function xAt(k) { return padL + k * stepX; }
+    function yAt(v) { return padT + (1 - v / maxV) * (h - padT - padB); }
+
+    var linePts = chartData.map(function (d, k) { return xAt(k) + "," + yAt(d.v); }).join(" ");
+    var areaPts = linePts + " " + xAt(chartData.length - 1) + "," + (h - padB) + " " + xAt(0) + "," + (h - padB);
+
+    var gridLines = "";
+    [0, 100, 200, 300, 400].forEach(function (g) {
+      gridLines += '<line class="grid-line" x1="' + padL + '" x2="' + (w - padR) + '" y1="' + yAt(g) + '" y2="' + yAt(g) + '"/>';
+      gridLines += '<text class="axis-label" x="' + (padL - 8) + '" y="' + (yAt(g) + 3) + '" text-anchor="end">' + g + "</text>";
+    });
+
+    var xLabels = chartData.map(function (d, k) {
+      return '<text class="axis-label" x="' + xAt(k) + '" y="' + (h - padB + 16) + '" text-anchor="middle">' + d.x + "</text>";
+    }).join("");
+
+    var dots = chartData.map(function (d, k) {
+      return '<circle class="chart-dot" data-i="' + k + '" cx="' + xAt(k) + '" cy="' + yAt(d.v) + '" r="4"/>';
+    }).join("");
+
+    var lastPt = chartData[chartData.length - 1];
+
+    var tableRows = chartData.map(function (d) {
+      return "<tr><td>" + d.x + "</td><td>~" + d.v + "</td></tr>";
+    }).join("");
+
+    cardHost.innerHTML =
+      '<div class="card full">' +
+      '<div class="card-main">' +
+      '<div class="card-head"><span class="card-date">Where We Stand</span><span class="pill turning">Summary chapter</span></div>' +
+      '<span class="card-era">150 years on</span>' +
+      '<h2 class="card-title">Two Ledgers: What DDT Bought, and What It Cost</h2>' +
+      '<div class="summary-grid">' +
+      '<div class="chart-wrap">' +
+      '<p class="chart-title">Insect &amp; mite species with documented DDT resistance</p>' +
+      '<p class="chart-note">Approximate counts compiled from historical WHO &amp; National Research Council entomological surveys — illustrates the trend, not an exact tally.</p>' +
+      '<svg class="chart" id="resChart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Line chart showing documented DDT-resistant species rising from about 1 in 1947 to about 410 today">' +
+      "<defs><linearGradient id=\"areaGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">" +
+      '<stop offset="0%" stop-color="var(--amber-400)" stop-opacity="0.35"/>' +
+      '<stop offset="100%" stop-color="var(--amber-400)" stop-opacity="0"/>' +
+      "</linearGradient></defs>" +
+      gridLines +
+      '<polygon class="area-fill" points="' + areaPts + '"/>' +
+      '<polyline class="chart-line" points="' + linePts + '"/>' +
+      dots +
+      xLabels +
+      '<text class="end-label" x="' + (xAt(chartData.length - 1) - 4) + '" y="' + (yAt(lastPt.v) - 12) + '" text-anchor="end">~410 species</text>' +
+      '<line class="crosshair" id="crosshair" x1="0" x2="0" y1="' + padT + '" y2="' + (h - padB) + '" style="opacity:0"/>' +
+      "</svg>" +
+      '<div class="tooltip" id="chartTooltip"></div>' +
+      '<button class="table-toggle" id="tableToggle">View as table</button>' +
+      '<table class="data-table" id="dataTable"><thead><tr><th>Year</th><th>Resistant species (approx.)</th></tr></thead><tbody>' + tableRows + "</tbody></table>" +
+      imageTag(i, "Two ledgers: DDT's benefits weighed against its costs", "chart-image") +
+      "</div>" +
+      '<div class="reflection">' +
+      '<h2 class="card-title" style="font-size:1.15rem">Lessons for the Case Study</h2>' +
+      '<ul class="lessons">' +
+      '<li><span class="num">01</span><span>Selection pressure works fast. Mosquitoes and bacteria run the same evolutionary logic on different clocks — any population under strong, uniform chemical pressure with short generations will evolve around it.</span></li>' +
+      '<li><span class="num">02</span><span>A tool used everywhere, on everything, exhausts itself soonest where it matters most. Blanket agricultural use likely hastened resistance in the very mosquito populations public health depended on DDT to control.</span></li>' +
+      '<li><span class="num">03</span><span>Benefit and harm can both be true, and both be large. DDT erased malaria from places like northern Australia and measurably damaged wildlife populations — a fair case study holds both, rather than picking a side.</span></li>' +
+      '<li><span class="num">04</span><span>Banning a tool doesn’t undo the resistance it already caused, and doesn’t remove the underlying problem. Management — rotation, combination, monitoring — matters as much as restriction, in pesticides and in antibiotics alike.</span></li>' +
+      "</ul>" +
+      '<p class="closing-note">The parallel to antibiotic overuse is not incidental: both are stories of a powerful, cheap tool deployed at a scale nature could not ignore — and of resistance as evolution’s reply.</p>' +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      renderControls(i);
+    wireControls(i);
+    wireChart();
+  }
+
+  function wireChart() {
+    var toggle = document.getElementById("tableToggle");
+    var table = document.getElementById("dataTable");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        table.classList.toggle("show");
+        toggle.textContent = table.classList.contains("show") ? "Hide table" : "View as table";
+      });
+    }
+    var svg = document.getElementById("resChart");
+    var tooltip = document.getElementById("chartTooltip");
+    var crosshair = document.getElementById("crosshair");
+    var dots = svg.querySelectorAll(".chart-dot");
+    dots.forEach(function (dot) {
+      dot.addEventListener("mouseenter", function () {
+        var i = +dot.dataset.i;
+        var d = chartData[i];
+        dot.classList.add("hot");
+        crosshair.setAttribute("x1", dot.getAttribute("cx"));
+        crosshair.setAttribute("x2", dot.getAttribute("cx"));
+        crosshair.style.opacity = 1;
+        var box = svg.getBoundingClientRect();
+        var ptX = (dot.getAttribute("cx") / 560) * box.width;
+        var ptY = (dot.getAttribute("cy") / 220) * box.height;
+        tooltip.style.left = ptX + "px";
+        tooltip.style.top = ptY + "px";
+        tooltip.textContent = d.x + " — ~" + d.v + " species";
+        tooltip.classList.add("show");
+      });
+      dot.addEventListener("mouseleave", function () {
+        dot.classList.remove("hot");
+        crosshair.style.opacity = 0;
+        tooltip.classList.remove("show");
+      });
+    });
+  }
+
+  function go(i) {
+    if (i < 0 || i >= events.length) return;
+    idx = i;
+    var ev = events[idx];
+    if (ev.type === "summary") {
+      renderSummary(idx);
+    } else {
+      renderEventCard(ev, idx);
+    }
+    document.querySelectorAll(".tick").forEach(function (t) { t.classList.remove("active"); });
+    var activeTick = document.getElementById("tick-" + idx);
+    if (activeTick) {
+      activeTick.classList.add("active");
+      activeTick.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+  });
+
+  buildSpine();
+  go(0);
+})();
+</script>
